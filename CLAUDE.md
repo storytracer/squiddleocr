@@ -5,13 +5,12 @@ measurements and open validation.
 
 ## What this is
 
-SquiddleOCR is the `squiddle` recipe of linecaster, run by linecaster's own recipe script,
-`recipes/squiddle.py`, straight from its raw GitHub URL on linecaster's `main` branch (the user's decision,
-2026-11-12). This repository holds no code: README.md (what SquiddleOCR does and how to run it), NOTES.md, LICENSE.
-No package, no script, no lock, no tests. Everything is linecaster's: the script and its environment (git sources on
-`main`; linecaster-kraken brings the kraken fork and torch 2.14.0, linecaster-paddlex the OpenCV stub), the blocks,
+SquiddleOCR is the `squiddle` recipe of linecaster, run with linecaster's command (`linecaster transcribe IMAGES
+OUT --recipe squiddle`) taken by uv straight from linecaster's `main` branch (the user's decision, 2026-11-12;
+until linecaster 0.14 through its recipe script, `recipes/squiddle.py`, which 0.14 removed). This repository holds no code: README.md (what SquiddleOCR does and how to run it), NOTES.md, LICENSE.
+No package, no script, no lock, no tests. Everything is linecaster's: the command and its environments (built by uv; linecaster-kraken brings the kraken fork and torch 2.14.0, linecaster-paddlex the OpenCV stub), the blocks,
 the recipe and its presets (the catalog), the command line (`IMAGES OUT`, `--on`, `--tasks`, `--workers`, `--set`,
-`--backend`, `serve`, ...), the run folder (`pages/`, `rejects/`, `logs/`, `traces/`, `run.yaml`) and the
+`--endpoint`, ...), the run folder (`pages/`, `rejects/`, `logs/`, `traces/`, `run.yaml`) and the
 failed-page handling.
 
 - **Exactly linecaster's recipe, no options or defaults of its own** (the user's decision, 2026-11-10). Change
@@ -35,19 +34,18 @@ failed-page handling.
 ## Commands
 
 ```
-uv run https://raw.githubusercontent.com/storytracer/linecaster/main/recipes/squiddle.py --help
-uv run https://raw.githubusercontent.com/storytracer/linecaster/main/recipes/squiddle.py IMAGES OUT --files OUT/files
-uv run https://raw.githubusercontent.com/storytracer/linecaster/main/recipes/squiddle.py serve
+uvx --python 3.12 --from git+https://github.com/storytracer/linecaster linecaster transcribe --help
+uvx --python 3.12 --from git+https://github.com/storytracer/linecaster linecaster transcribe IMAGES OUT --recipe squiddle --files OUT/files
 ```
 
-The URL runs what is pushed to linecaster's `main`; unpushed linecaster changes are tried in the linecaster checkout
-(its `pipelines/` and tests). Use a fresh OUT for each run: a run into an existing OUT resumes it.
+The command runs what is pushed to linecaster's `main`; unpushed linecaster changes are tried in the linecaster checkout
+(`uv run linecaster transcribe ...` there, and its tests). Use a fresh OUT for each run: a run into an existing OUT resumes it.
 Scratch outputs and experiments go to `work/` (git-ignored); keep one-off scripts out of the repo and record their
 results in NOTES.md.
 
 ## Open items (details in NOTES.md)
 
-- `--on ray` and `--on hf-jobs` with the recipe script: not tried.
+- `--on ray` and `--on hf-jobs` with the recipe: tried in linecaster (its NOTES.md, 2026-12-03), not from here.
 - Table structure in hOCR / ALTO / PAGE; inline formulas; tables with unruled rows; PaddleOCR-VL for formulas and
   tables (linecaster's work now).
 - Right-to-left pages and CPU-only runs: unchecked.

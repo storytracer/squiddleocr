@@ -5,8 +5,8 @@
 Point SquiddleOCR at a folder of scanned book pages. You get the text in reading order, Markdown with
 headings, tables and formulas, and the [ALTO], [PAGE-XML] and [hOCR] files libraries use.
 
-SquiddleOCR is the `squiddle` recipe of [Linecaster], run by Linecaster's self-contained [uv] script for it,
-[`recipes/squiddle.py`][script], straight from GitHub.
+SquiddleOCR is the [`squiddle` recipe][squiddle recipe] of [Linecaster], run with Linecaster's command through
+[uv], straight from GitHub.
 
 **Jump to:** [Why](#-why-squiddleocr) · [Quick start](#-quick-start) · [What you get](#-what-you-get) ·
 [Options](#%EF%B8%8F-options) · [How it works](#-how-it-works) ·
@@ -32,28 +32,35 @@ GPU such as an Nvidia L4.
 
 ## 🚀 Quick start
 
-You need [uv] and an NVIDIA GPU (Linux, x86_64 or aarch64); nothing to clone or install. The script runs on
-Python 3.12, which uv installs if it is missing, and takes Linecaster from its `main` branch.
+You need [uv] and an NVIDIA GPU (Linux, x86_64 or aarch64); nothing to clone or install. uv takes Linecaster from
+its `main` branch and installs Python 3.12 if it is missing.
 
 Read a folder of page images (JPEG, PNG, TIFF, WebP or JPEG 2000) into `out/`, with one file per page and format
 in `out/files/`:
 
 ```bash
-uv run https://raw.githubusercontent.com/storytracer/linecaster/main/recipes/squiddle.py scans/ out/ --files out/files
+uvx --python 3.12 --from git+https://github.com/storytracer/linecaster linecaster transcribe scans/ out/ --recipe squiddle --files out/files
 ```
 
-The first run installs the script's environment; the models download on first use, from
-their pinned Hugging Face revisions.
+The first run builds the environments of the recipe's models; the models download on first use, from their pinned
+Hugging Face revisions.
 
 Only Markdown:
 
 ```bash
-uv run https://raw.githubusercontent.com/storytracer/linecaster/main/recipes/squiddle.py scans/ out/ --files out/files --formats md
+uvx --python 3.12 --from git+https://github.com/storytracer/linecaster linecaster transcribe scans/ out/ --recipe squiddle --files out/files --formats md
 ```
 
 ```bash
 # every option
-uv run https://raw.githubusercontent.com/storytracer/linecaster/main/recipes/squiddle.py --help
+uvx --python 3.12 --from git+https://github.com/storytracer/linecaster linecaster transcribe --help
+```
+
+For a shorter command, install Linecaster once and run `linecaster transcribe` with the same arguments:
+
+```bash
+uv tool install --python 3.12 git+https://github.com/storytracer/linecaster
+linecaster transcribe scans/ out/ --recipe squiddle --files out/files
 ```
 
 ## 📦 What you get
@@ -80,7 +87,7 @@ A second run into the same OUT resumes the first (finished tasks are skipped); u
 
 ## ⚙️ Options
 
-The script takes the options of Linecaster's modular pipeline, with the same defaults; it only names the recipe.
+These are the options of `linecaster transcribe`, with its defaults; `--recipe squiddle` only names the models.
 `--help` lists them all. The ones you need most:
 
 **📥 Input**
@@ -116,28 +123,8 @@ The script takes the options of Linecaster's modular pipeline, with the same def
 | Option | What it does |
 |---|---|
 | `--tasks N`, `--workers N` | split the images into N tasks; run N at a time |
-| `--backend served`, `--endpoint URL` | use a model server ([below](#-faster-with-a-model-server)) |
 | `--on local\|ray\|hf-jobs` | where the run happens |
 | `--dry-run` | print the plan, run nothing |
-
-## ⚡ Faster, with a model server
-
-A model server keeps the models loaded on the GPU, and the steps work on different pages at the same time.
-`--backend served` starts one in the run:
-
-```bash
-uv run https://raw.githubusercontent.com/storytracer/linecaster/main/recipes/squiddle.py scans/ out/ --backend served
-```
-
-Or keep one running, with the squiddle models, and point runs at it:
-
-```bash
-uv run https://raw.githubusercontent.com/storytracer/linecaster/main/recipes/squiddle.py serve --port 8100
-```
-
-```bash
-uv run https://raw.githubusercontent.com/storytracer/linecaster/main/recipes/squiddle.py scans/ out/ --backend served --endpoint http://127.0.0.1:8100/v1
-```
 
 ## 🔍 How it works
 
@@ -155,10 +142,10 @@ A page is read in nine steps. Each step adds its part to the page's record.
 | 8. 🔠 Typography | headings get their level from the type size |
 | 9. 📖 Document | lines joined into paragraphs, line-end hyphens removed |
 
-These steps are Linecaster's modular pipeline (`linecaster.pipelines.transcribe_modular`), and the models and rules
-in them are the recipe `squiddle@1` in [Linecaster's catalog][squiddle recipe], each at an exact edition.
-The script runs that pipeline with the recipe, nothing else; every file and the run record name
-the recipe. A slot given on the command line is recorded as an override of it.
+These steps are Linecaster's transcribe pipeline, and the models and rules in them are the recipe `squiddle` in
+[Linecaster's catalog][squiddle recipe], as the Linecaster release you run defines it. Every model runs behind a
+server that the run starts and stops itself, so the steps work on different pages at the same time. Every file
+and the run record name the recipe; a slot given on the command line is recorded as an override of it.
 
 <details>
 <summary><b>Where each part comes from</b></summary>
@@ -168,7 +155,7 @@ the recipe. A slot given on the command line is recorded as an override of it.
 - Layout, lines, tables and formulas are [PaddleX] models, through `linecaster-paddlex`.
 - The pipeline, the data model, the file formats, the typography and recomposition rules and the ways of running at
   scale are Linecaster's.
-- SquiddleOCR is the recipe's command, Linecaster's [`recipes/squiddle.py`][script], and this README.
+- SquiddleOCR is the recipe, in Linecaster's catalog, and this README.
 
 </details>
 
@@ -213,7 +200,6 @@ The layout, line, table and formula models are Apache-2.0 from [PaddlePaddle] ([
 <!-- links -->
 [Linecaster]: https://github.com/storytracer/linecaster
 [uv]: https://docs.astral.sh/uv/
-[script]: https://github.com/storytracer/linecaster/blob/main/recipes/squiddle.py
 [catalog]: https://storytracer.github.io/linecaster/latest/catalog/
 [squiddle recipe]: https://storytracer.github.io/linecaster/latest/catalog/recipes/squiddle/
 [kraken]: https://github.com/mittagessen/kraken
